@@ -7,47 +7,69 @@ include '../config/koneksi.php';
 $role   = $_SESSION['role'];
 $userId = $_SESSION['user_id'];
 
-// JIKA SISWA → RIWAYAT SENDIRI
+// Query Logic
 if ($role == 'siswa') {
-    $riwayat = mysqli_query($conn, "
-        SELECT 
-            p.nama,
-            p.nim,
-            a.nama_alat,
-            p.tanggal_pinjam,
-            pg.tanggal_kembali,
-            pg.kondisi,
-            p.status
-        FROM peminjam p
-        JOIN alat a ON p.id_alat = a.id
-        LEFT JOIN pengembalian pg ON p.id = pg.id_peminjam
-        WHERE p.id_user = '$userId'
-        ORDER BY p.tanggal_pinjam DESC
-    ");
-} 
-// JIKA ADMIN / PETUGAS / GURU → SEMUA RIWAYAT
-else {
-    $riwayat = mysqli_query($conn, "
-        SELECT 
-            p.nama,
-            p.nim,
-            a.nama_alat,
-            p.tanggal_pinjam,
-            pg.tanggal_kembali,
-            pg.kondisi,
-            p.status
-        FROM peminjam p
-        JOIN alat a ON p.id_alat = a.id
-        LEFT JOIN pengembalian pg ON p.id = pg.id_peminjam
-        ORDER BY p.tanggal_pinjam DESC
-    ");
+    $query = "
+        SELECT p.*, b.nama_barang, u.nama as nama_peminjam
+        FROM peminjaman p
+        JOIN barang b ON p.id_barang = b.id
+        JOIN users u ON p.id_user = u.id
+        WHERE p.id_user = '$userId' AND p.status = 'kembali'
+        ORDER BY p.tgl_pinjam DESC
+    ";
+} else {
+    $query = "
+        SELECT p.*, b.nama_barang, u.nama as nama_peminjam
+        FROM peminjaman p
+        JOIN barang b ON p.id_barang = b.id
+        JOIN users u ON p.id_user = u.id
+        WHERE p.status = 'kembali'
+        ORDER BY p.tgl_pinjam DESC
+    ";
 }
+$riwayat = mysqli_query($conn, $query);
 ?>
 
 <?php include '../layout/header.php'; ?>
 <?php include '../layout/sidebar.php'; ?>
 
 <div id="main">
+    <div class="page-heading">
+        <h3>Riwayat Peminjaman</h3>
+    </div>
+
+    <div class="page-content">
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-striped" id="table1">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama Peminjam</th>
+                            <th>Barang</th>
+                            <th>Tanggal Pinjam</th>
+                            <th>Tanggal Kembali</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php while ($row = mysqli_fetch_assoc($riwayat)): ?>
+                            <tr>
+                                <td><?= $row['id']; ?></td>
+                                <td><?= $row['nama_peminjam']; ?></td>
+                                <td><?= $row['nama_barang']; ?></td>
+                                <td><?= $row['tgl_pinjam']; ?></td>
+                                <td><?= $row['tgl_kembali']; ?></td>
+                                <td><span class="badge bg-success">Kembali</span></td>
+                            </tr>
+                        <?php endwhile; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <?php include '../layout/footer.php'; ?>
+</div>
     <div class="page-heading">
         <h3>Riwayat Peminjaman</h3>
     </div>

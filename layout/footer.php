@@ -1,15 +1,17 @@
 </div> 
 
-<!-- jQuery (WAJIB untuk DataTables) -->
+<!-- jQuery -->
 <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+
+<!-- Bootstrap 5 Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
 <!-- DataTables -->
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
 
-<!-- Bootstrap & Mazer -->
-<script src="/peminjaman_alat/assets/compiled/js/bootstrap.js"></script>
-<script src="/peminjaman_alat/assets/compiled/js/app.js"></script>
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <!-- Inisialisasi DataTables -->
 <script>
@@ -26,6 +28,11 @@ $(document).ready(function () {
             }
         }
     });
+});
+
+// Toggle Sidebar
+$('.sidebar-toggler, .burger-btn').on('click', function() {
+    $('#sidebar').toggleClass('active');
 });
 </script>
 

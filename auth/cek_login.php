@@ -3,7 +3,7 @@ if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
 
-if (!isset($_SESSION['user'])) {
-    header('Location: auth/login.php');
+if (!isset($_SESSION['login'])) {
+    header('Location: /WebDesain/auth/login.php');
     exit;
 }

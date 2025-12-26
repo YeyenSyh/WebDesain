@@ -2,13 +2,28 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Peminjaman Alat Bengkel TKR</title>
 
-    <link rel="stylesheet" href="/peminjaman_alat/assets/compiled/css/app.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- DataTables Bootstrap 5 -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
-    <link rel="stylesheet" href="/peminjaman_alat/assets/compiled/css/app-dark.css">
-    <link rel="stylesheet" href="/peminjaman_alat/assets/compiled/css/custom.css">
-    <link rel="shortcut icon" href="/peminjaman_alat/assets/images/logo/favicon.png">
+    
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/WebDesain/assets/compiled/css/custom.css">
+    
+    <link rel="shortcut icon" href="/WebDesain/assets/images/logo/favicon.png">
 </head>
 <body>
 <div id="app">

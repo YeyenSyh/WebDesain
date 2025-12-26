@@ -1,23 +1,26 @@
 <?php
 session_start();
 include '../auth/cek_login.php';
+include '../auth/cek_role.php';
 include '../config/koneksi.php';
+cekRole(['guru']);
 
-// hanya guru yang boleh meng-ACC
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'guru') {
-    echo "<script>alert('Akses ditolak. Hanya guru yang dapat melakukan aksi ini.');window.history.back();</script>";
-    exit;
+$id = $_GET['id'];
+
+// Ambil data peminjaman
+$query = mysqli_query($conn, "SELECT * FROM peminjaman WHERE id='$id'");
+$data = mysqli_fetch_assoc($query);
+
+if ($data['status'] == 'pending') {
+    // Kurangi stok barang
+    $id_barang = $data['id_barang'];
+    mysqli_query($conn, "UPDATE barang SET stok = stok - 1 WHERE id='$id_barang'");
+
+    // Update status peminjaman
+    mysqli_query($conn, "UPDATE peminjaman SET status='disetujui' WHERE id='$id'");
+    
+    echo "<script>alert('Peminjaman disetujui!'); window.location='index.php';</script>";
+} else {
+    echo "<script>alert('Status tidak valid!'); window.location='index.php';</script>";
 }
-
-if (!isset($_GET['id'])) {
-    header('Location: index.php');
-    exit;
-}
-
-$id = intval($_GET['id']);
-
-// ubah status menjadi 'dipinjam' (simple approve)
-mysqli_query($conn, "UPDATE peminjam SET status='dipinjam' WHERE id=$id");
-
-header('Location: index.php');
-exit;
+?>
