@@ -48,6 +48,7 @@ else {
                             <th>Alat</th>
                             <th>Tanggal Pinjam</th>
                             <th>Status</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -62,6 +63,13 @@ else {
                                     <span class="badge bg-warning">Dipinjam</span>
                                 <?php else: ?>
                                     <span class="badge bg-success">Dikembalikan</span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <?php if(isset($role) && $role === 'guru' && $row['status'] != 'dipinjam'): ?>
+                                    <a href="acc.php?id=<?= $row['id']; ?>" class="btn btn-success btn-sm" onclick="return confirm('Setujui peminjaman ini?')">ACC</a>
+                                <?php else: ?>
+                                    -
                                 <?php endif; ?>
                             </td>
                         </tr>

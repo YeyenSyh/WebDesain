@@ -54,62 +54,7 @@ $grafik = mysqli_query($conn,"
 <link rel="stylesheet" href="assets/compiled/css/app-dark.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
 <link rel="shortcut icon" href="assets/images/logo/logo-smkn5.png">
-
-<style>
-/* ======================
-   SIDEBAR MODERN FIX
-====================== */
-#sidebar {
-    background: #0f172a; /* dark navy */
-}
-
-.sidebar-wrapper {
-    background: #0f172a;
-}
-
-.menu .sidebar-link {
-    color: #e5e7eb !important;
-    padding: 12px 18px;
-    border-radius: 12px;
-    margin: 6px 12px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-weight: 500;
-    transition: all .3s ease;
-}
-
-.menu .sidebar-link i {
-    font-size: 1.15rem;
-}
-
-/* hover */
-.menu .sidebar-link:hover {
-    background: rgba(255,255,255,0.08);
-    color: #fff !important;
-}
-
-/* aktif */
-.menu .sidebar-item.active .sidebar-link {
-    background: linear-gradient(135deg,#ff6a00,#ff8c00);
-    color: #fff !important;
-    box-shadow: 0 6px 16px rgba(255,106,0,.45);
-}
-
-/* icon aktif */
-.menu .sidebar-item.active i {
-    color: #fff;
-}
-
-/* logout merah */
-.sidebar-link.text-danger {
-    color: #f87171 !important;
-}
-.sidebar-link.text-danger:hover {
-    background: rgba(248,113,113,.15);
-}
-
-</style>
+<link rel="stylesheet" href="assets/compiled/css/custom.css">
 </head>
 
 <body>

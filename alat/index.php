@@ -23,9 +23,11 @@ $alat = mysqli_query($conn, "SELECT * FROM alat");
             <div class="card shadow-sm">
                 <div class="card-header d-flex justify-content-between">
                     <h5 class="mb-0">Data Alat</h5>
+                    <?php if(isset($_SESSION['role']) && $_SESSION['role']=='administrator'): ?>
                     <a href="tambah.php" class="btn btn-primary">
                         <i class="bi bi-plus-circle"></i> Tambah Alat
                     </a>
+                    <?php endif; ?>
                 </div>
 
                 <div class="card-body">

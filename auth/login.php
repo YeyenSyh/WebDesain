@@ -45,94 +45,12 @@ if (isset($_POST['login'])) {
 
 <!-- ICON -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-<style>
-*{
-    box-sizing: border-box;
-    font-family: 'Segoe UI', sans-serif;
-}
-body{
-    margin:0;
-    height:100vh;
-    background: linear-gradient(135deg,#1e3c72,#2a5298);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-}
-.login-box{
-    background:white;
-    width:360px;
-    padding:30px;
-    border-radius:12px;
-    box-shadow:0 20px 40px rgba(0,0,0,.2);
-}
-.login-box h2{
-    text-align:center;
-    margin-bottom:10px;
-    color:#1e3c72;
-}
-.login-box p{
-    text-align:center;
-    font-size:14px;
-    color:#666;
-    margin-bottom:25px;
-}
-.form-group{
-    margin-bottom:18px;
-    position:relative;
-}
-.form-group i{
-    position:absolute;
-    top:50%;
-    left:12px;
-    transform:translateY(-50%);
-    color:#999;
-}
-.form-group input{
-    width:100%;
-    padding:12px 12px 12px 38px;
-    border:1px solid #ccc;
-    border-radius:8px;
-    font-size:14px;
-}
-.form-group input:focus{
-    outline:none;
-    border-color:#1e3c72;
-}
-button{
-    width:100%;
-    padding:12px;
-    border:none;
-    background:#ff6a00;
-    color:white;
-    font-size:16px;
-    border-radius:8px;
-    cursor:pointer;
-    transition:.3s;
-}
-button:hover{
-    background:#e65c00;
-}
-.alert{
-    background:#ffe0e0;
-    color:#b30000;
-    padding:10px;
-    border-radius:8px;
-    margin-bottom:15px;
-    font-size:14px;
-    text-align:center;
-}
-.footer-text{
-    margin-top:20px;
-    font-size:12px;
-    text-align:center;
-    color:#aaa;
-}
-</style>
+<link rel="stylesheet" href="../assets/compiled/css/custom.css">
 </head>
 
 <body>
 
+<div class="login-wrapper">
 <div class="login-box">
     <h2>Log in</h2>
     <p>Administrator • Guru • Siswa • Petugas Bengkel</p>
@@ -162,6 +80,8 @@ button:hover{
         SMKN 5 Kuningan
     </div>
 </div>
+</body>
 
+</div>
 </body>
 </html>

@@ -2,7 +2,7 @@
 session_start();
 include '../auth/cek_login.php';
 include '../auth/cek_role.php';
-cekRole(['administrator','petugas','guru']);
+cekRole(['administrator','petugas','guru','siswa','siswa']);
 include '../config/koneksi.php';
 
 if (isset($_POST['simpan'])) {
@@ -56,6 +56,7 @@ mysqli_query($conn, "
     <title>Tambah Peminjaman - PinjamAlatTKR</title>
     <link rel="stylesheet" href="../assets/compiled/css/app.css">
     <link rel="stylesheet" href="../assets/compiled/css/app-dark.css">
+    <link rel="stylesheet" href="../assets/compiled/css/custom.css">
     <link rel="shortcut icon" href="../assets/images/logo/favicon.svg" type="image/x-icon">
     <link rel="shortcut icon" href="../assets/images/logo/favicon.png" type="image/png">
 </head>
