@@ -4,7 +4,7 @@ $active = 'alat';
 include '../auth/cek_login.php';
 include '../auth/cek_role.php';
 include '../config/koneksi.php';
-cekRole(['administrator','petugas']);
+cekRole(['administrator']);
 
 
 $alat = mysqli_query($conn, "SELECT * FROM alat");

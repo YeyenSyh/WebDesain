@@ -67,7 +67,7 @@ $grafik = mysqli_query($conn,"
 <header class="mb-4">
     <div class="d-flex align-items-center justify-content-between">
         <div class="d-flex align-items-center">
-            <img src="assets/images/logo/logo-smkn5.png" width="45" class="me-3">
+            <img src="assets/logo_tkr.jpeg " width="45" class="me-3">
             <div>
                 <h5 class="mb-0">Sistem Peminjaman Alat</h5>
                 <small class="text-muted">Bengkel TKR SMKN 5 Kuningan</small>
@@ -89,7 +89,7 @@ $grafik = mysqli_query($conn,"
 <!-- 📊 CARD STATISTIK -->
 <section class="row g-4 mb-4">
 
-<div class="col-md-3">
+<div class="col-12 col-md-3">
 <div class="card shadow-sm card-hover">
 <div class="card-body">
 <i class="bi bi-tools fs-3 text-primary"></i>
@@ -99,7 +99,7 @@ $grafik = mysqli_query($conn,"
 </div>
 </div>
 
-<div class="col-md-3">
+<div class="col-12 col-md-3">
 <div class="card shadow-sm card-hover">
 <div class="card-body">
 <i class="bi bi-box-seam fs-3 text-success"></i>
@@ -109,7 +109,7 @@ $grafik = mysqli_query($conn,"
 </div>
 </div>
 
-<div class="col-md-3">
+<div class="col-12 col-md-3">
 <div class="card shadow-sm card-hover">
 <div class="card-body">
 <i class="bi bi-x-circle fs-3 text-danger"></i>
@@ -119,7 +119,7 @@ $grafik = mysqli_query($conn,"
 </div>
 </div>
 
-<div class="col-md-3">
+<div class="col-12 col-md-3">
 <div class="card shadow-sm card-hover">
 <div class="card-body">
 <i class="bi bi-clock-history fs-3 text-warning"></i>

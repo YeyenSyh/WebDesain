@@ -2,7 +2,7 @@
 session_start();
 include '../auth/cek_login.php';
 include '../auth/cek_role.php';
-cekRole(['administrator','guru','petugas']);
+cekRole(['administrator','guru','siswa']);
 include '../config/koneksi.php';
 
 $riwayat = mysqli_query($conn, "

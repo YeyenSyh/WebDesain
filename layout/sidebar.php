@@ -13,7 +13,7 @@ $role = $_SESSION['role'] ?? '';
     </a>
 </li>
 
-<?php if(in_array($role,['administrator','petugas'])): ?>
+<?php if(in_array($role,['administrator'])): ?>
 <li class="sidebar-item <?= ($active=='alat')?'active':'' ?>">
     <a href="/peminjaman_alat/alat/index.php" class="sidebar-link">
         <i class="bi bi-tools"></i>
@@ -29,7 +29,7 @@ $role = $_SESSION['role'] ?? '';
     </a>
 </li>
 
-<?php if(in_array($role,['administrator','petugas','guru'])): ?>
+<?php if(in_array($role,['administrator','guru','siswa'])): ?>
 <li class="sidebar-item <?= ($active=='riwayat')?'active':'' ?>">
     <a href="/peminjaman_alat/riwayat/index.php">
         <i class="bi bi-file-earmark-text"></i>

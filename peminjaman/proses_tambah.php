@@ -2,7 +2,7 @@
 session_start();
 include '../auth/cek_login.php';
 include '../auth/cek_role.php';
-cekRole(['administrator','petugas']);
+cekRole(['administrator']);
 include '../config/koneksi.php';
 
 $nama = $_POST['nama_peminjam'];

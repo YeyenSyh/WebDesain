@@ -8,7 +8,7 @@ if (!isset($_SESSION['user'])) {
 }
 include '../auth/cek_login.php';
 include '../auth/cek_role.php';
-cekRole(['administrator','guru','petugas']);
+cekRole(['administrator','guru']);
 include '../config/koneksi.php';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
