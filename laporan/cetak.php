@@ -8,7 +8,8 @@ use Dompdf\Dompdf;
 
 $data = mysqli_query($conn, "
     SELECT 
-        u.nama as nama_peminjam,
+        u.nama as nama_user,
+        p.nama_peminjam,
         b.nama_barang,
         p.tgl_pinjam,
         p.tgl_kembali,
@@ -48,9 +49,15 @@ SMKN 5 KUNINGAN
 </thead>
 <tbody>
 <?php $no=1; while($r=mysqli_fetch_assoc($data)): ?>
+<?php 
+    $nama_tampil = $r['nama_user'];
+    if (!empty($r['nama_peminjam'])) {
+        $nama_tampil = $r['nama_peminjam'] . ' (' . $r['nama_user'] . ')';
+    }
+?>
 <tr>
 <td><?= $no++; ?></td>
-<td><?= $r['nama_peminjam']; ?></td>
+<td><?= $nama_tampil; ?></td>
 <td><?= $r['nama_barang']; ?></td>
 <td><?= $r['tgl_pinjam']; ?></td>
 <td><?= $r['tgl_kembali'] ?? '-'; ?></td>

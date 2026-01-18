@@ -7,7 +7,6 @@ cekRole(['guru']);
 
 $id = $_GET['id'];
 
-// Update status peminjaman menjadi ditolak
 mysqli_query($conn, "UPDATE peminjaman SET status='ditolak' WHERE id='$id'");
 
 echo "<script>alert('Peminjaman ditolak!'); window.location='index.php';</script>";

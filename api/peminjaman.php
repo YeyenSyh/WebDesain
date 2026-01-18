@@ -23,30 +23,38 @@ switch ($action) {
         break;
 
     case 'create':
-        if ($role != 'siswa') {
-            echo json_encode(['success' => false, 'message' => 'Hanya siswa yang dapat mengajukan peminjaman']);
-            exit;
-        }
+    if ($role != 'siswa') {
+        echo json_encode(['success' => false, 'message' => 'Hanya siswa yang dapat mengajukan peminjaman']);
+        exit;
+    }
 
-        $id_barang = mysqli_real_escape_string($conn, $_POST['id_barang']);
-        $tgl = date('Y-m-d');
+    $id_barang = mysqli_real_escape_string($conn, $_POST['id_barang']);
+    $nama_peminjam = mysqli_real_escape_string($conn, $_POST['nama_peminjam']);
+    
+    // PERBAIKAN: Jika dari form kosong, otomatis isi 'TKR'
+    $kelas = !empty($_POST['kelas']) ? mysqli_real_escape_string($conn, $_POST['kelas']) : 'TKR';
+    
+    $tgl = date('Y-m-d');
 
-        // Cek stok
-        $cek = mysqli_query($conn, "SELECT stok FROM barang WHERE id='$id_barang'");
-        $barang = mysqli_fetch_assoc($cek);
+    // Cek stok
+    $cek = mysqli_query($conn, "SELECT stok FROM barang WHERE id='$id_barang'");
+    $barang = mysqli_fetch_assoc($cek);
 
-        if ($barang['stok'] <= 0) {
-            echo json_encode(['success' => false, 'message' => 'Stok barang habis!']);
-            exit;
-        }
+    if ($barang['stok'] <= 0) {
+        echo json_encode(['success' => false, 'message' => 'Stok barang habis!']);
+        exit;
+    }
 
-        $query = "INSERT INTO peminjaman (id_user, id_barang, tgl_pinjam, status) VALUES ('$userId', '$id_barang', '$tgl', 'pending')";
-        if (mysqli_query($conn, $query)) {
-            echo json_encode(['success' => true, 'message' => 'Pengajuan peminjaman berhasil! Menunggu persetujuan Guru.']);
-        } else {
-            echo json_encode(['success' => false, 'message' => 'Gagal mengajukan peminjaman']);
-        }
-        break;
+    // Masukkan ke database
+    $query = "INSERT INTO peminjaman (id_user, id_barang, tgl_pinjam, status, nama_peminjam, kelas) 
+              VALUES ('$userId', '$id_barang', '$tgl', 'pending', '$nama_peminjam', '$kelas')";
+    
+    if (mysqli_query($conn, $query)) {
+        echo json_encode(['success' => true, 'message' => 'Peminjaman berhasil diajukan!']);
+    } else {
+        echo json_encode(['success' => false, 'message' => 'Gagal: ' . mysqli_error($conn)]);
+    }
+    break;
 
     case 'acc':
         if ($role != 'guru' && $role != 'admin') {

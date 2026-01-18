@@ -7,25 +7,14 @@ include '../config/koneksi.php';
 $role   = $_SESSION['role'];
 $userId = $_SESSION['user_id'];
 
-// Query Logic
-if ($role == 'siswa') {
-    $query = "
-        SELECT p.*, b.nama_barang, u.nama as nama_peminjam
-        FROM peminjaman p
-        JOIN barang b ON p.id_barang = b.id
-        JOIN users u ON p.id_user = u.id
-        WHERE p.id_user = '$userId'
-        ORDER BY p.tgl_pinjam DESC
-    ";
-} else {
-    $query = "
-        SELECT p.*, b.nama_barang, u.nama as nama_peminjam
-        FROM peminjaman p
-        JOIN barang b ON p.id_barang = b.id
-        JOIN users u ON p.id_user = u.id
-        ORDER BY p.tgl_pinjam DESC
-    ";
-}
+// PERBAIKAN: Menambahkan b.foto ke dalam query agar gambar bisa muncul
+$query = "SELECT p.*, b.nama_barang, b.foto, u.nama as nama_user 
+          FROM peminjaman p 
+          JOIN barang b ON p.id_barang = b.id 
+          JOIN users u ON p.id_user = u.id ";
+if ($role == 'siswa') { $query .= " WHERE p.id_user = '$userId' "; }
+$query .= " ORDER BY p.tgl_pinjam DESC";
+
 $peminjaman = mysqli_query($conn, $query);
 $barang = mysqli_query($conn, "SELECT * FROM barang WHERE stok > 0 ORDER BY nama_barang");
 ?>
@@ -33,274 +22,226 @@ $barang = mysqli_query($conn, "SELECT * FROM barang WHERE stok > 0 ORDER BY nama
 <?php include '../layout/header.php'; ?>
 <?php include '../layout/sidebar.php'; ?>
 
+<style>
+    .modal-backdrop { z-index: 1040 !important; }
+    .modal { z-index: 1050 !important; }
+    body {
+        background-color: #ffffff !important;
+        color: #333;
+    }
+    .page-heading h3 { color: #333 !important; }
+    /* Styling tambahan untuk gambar di tabel */
+    .img-table {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+</style>
+
 <div id="main">
     <header class="mb-3">
-        <a href="#" class="burger-btn d-block d-xl-none">
-            <i class="bi bi-justify fs-3"></i>
-        </a>
+        <a href="#" class="burger-btn d-block d-xl-none"><i class="bi bi-justify fs-3"></i></a>
     </header>
 
     <div class="page-heading">
-        <h3>Data Peminjaman</h3>
-        <p class="text-muted">Manajemen peminjaman alat bengkel</p>
+        <h3 class="text-dark">Data Peminjaman</h3>
     </div>
 
     <div class="page-content">
         <div class="card shadow">
-            <div class="card-header">
+            <div class="card-header d-flex justify-content-between">
                 <h5 class="mb-0">List Peminjaman</h5>
-                <div class="d-flex gap-2">
-                    <?php if ($role == 'siswa'): ?>
-                        <button type="button" class="btn btn-primary" onclick="openModalPinjam()">
-                            <i class="bi bi-plus-circle"></i> Ajukan Peminjaman
-                        </button>
-                    <?php endif; ?>
-                    <?php if ($role == 'admin' || $role == 'guru'): ?>
-                        <a href="../laporan/cetak.php" target="_blank" class="btn btn-danger">
-                            <i class="bi bi-file-pdf"></i> Cetak PDF
-                        </a>
-                    <?php endif; ?>
-                </div>
+                <?php if ($role == 'siswa'): ?>
+                    <button type="button" class="btn btn-primary" onclick="openModalPinjam()">
+                        <i class="bi bi-plus-circle"></i> Ajukan Peminjaman
+                    </button>
+                <?php endif; ?>
             </div>
             <div class="card-body">
-                <table class="table table-striped table-hover" id="table1">
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Nama Peminjam</th>
-                            <th>Barang</th>
-                            <th>Tanggal Pinjam</th>
-                            <th>Status</th>
-                            <th class="text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php $no = 1; while ($row = mysqli_fetch_assoc($peminjaman)): ?>
+                <div class="table-responsive">
+                    <table class="table table-striped" id="table1">
+                        <thead>
                             <tr>
-                                <td><?= $no++; ?></td>
-                                <td><?= htmlspecialchars($row['nama_peminjam']); ?></td>
-                                <td><?= htmlspecialchars($row['nama_barang']); ?></td>
-                                <td><?= date('d M Y', strtotime($row['tgl_pinjam'])); ?></td>
-                                <td>
-                                    <?php
-                                    $badgeClass = 'secondary';
-                                    $icon = 'clock';
-                                    if ($row['status'] == 'pending') { $badgeClass = 'warning'; $icon = 'hourglass-split'; }
-                                    if ($row['status'] == 'disetujui') { $badgeClass = 'primary'; $icon = 'check-circle'; }
-                                    if ($row['status'] == 'kembali') { $badgeClass = 'success'; $icon = 'check2-all'; }
-                                    if ($row['status'] == 'ditolak') { $badgeClass = 'danger'; $icon = 'x-circle'; }
-                                    ?>
-                                    <span class="badge bg-<?= $badgeClass ?>">
-                                        <i class="bi bi-<?= $icon ?>"></i> <?= ucfirst($row['status']); ?>
-                                    </span>
-                                </td>
-                                <td class="text-center">
-                                    <?php if ($role == 'guru' && $row['status'] == 'pending'): ?>
-                                        <button class="btn btn-success btn-sm" onclick="accPinjam(<?= $row['id']; ?>, '<?= htmlspecialchars($row['nama_peminjam']); ?>')">
-                                            <i class="bi bi-check-lg"></i> ACC
-                                        </button>
-                                        <button class="btn btn-danger btn-sm" onclick="tolakPinjam(<?= $row['id']; ?>, '<?= htmlspecialchars($row['nama_peminjam']); ?>')">
-                                            <i class="bi bi-x-lg"></i> Tolak
-                                        </button>
-                                    <?php endif; ?>
-
-                                    <?php if (($role == 'admin' || $role == 'guru') && $row['status'] == 'disetujui'): ?>
-                                        <button class="btn btn-info btn-sm" onclick="kembaliPinjam(<?= $row['id']; ?>, '<?= htmlspecialchars($row['nama_barang']); ?>')">
-                                            <i class="bi bi-arrow-return-left"></i> Kembali
-                                        </button>
-                                    <?php endif; ?>
-
-                                    <?php if ($row['status'] == 'kembali'): ?>
-                                        <span class="text-success"><i class="bi bi-check2-circle"></i> Selesai</span>
-                                    <?php endif; ?>
-
-                                    <?php if ($row['status'] == 'ditolak'): ?>
-                                        <span class="text-danger"><i class="bi bi-x-circle"></i> Ditolak</span>
-                                    <?php endif; ?>
-                                </td>
+                                <th>No</th>
+                                <th>Foto</th> <th>Nama Peminjam</th>
+                                <th>Kelas</th>
+                                <th>Barang</th>
+                                <th>Status</th>
+                                <th class="text-center">Aksi</th>
                             </tr>
-                        <?php endwhile; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Ajukan Peminjaman -->
-    <div class="modal fade" id="modalPinjam" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Ajukan Peminjaman</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </thead>
+                        <tbody>
+                            <?php $no = 1; while ($row = mysqli_fetch_assoc($peminjaman)): ?>
+                                <tr>
+                                    <td><?= $no++; ?></td>
+                                    <td>
+                                        <?php $file_foto = !empty($row['foto']) ? $row['foto'] : 'default.png'; ?>
+                                        <img src="../assets/images/barang/<?= $file_foto; ?>" class="img-table" alt="alat">
+                                    </td>
+                                    <td><?= htmlspecialchars($row['nama_peminjam'] ?: $row['nama_user']); ?></td>
+                                    <td><span class="badge bg-light-secondary text-dark"><?= htmlspecialchars($row['kelas'] ?: '-'); ?></span></td>
+                                    <td><?= htmlspecialchars($row['nama_barang']); ?></td>
+                                    <td>
+                                        <?php
+                                        $bg = 'warning';
+                                        if($row['status'] == 'disetujui') $bg = 'primary';
+                                        if($row['status'] == 'kembali') $bg = 'success';
+                                        if($row['status'] == 'ditolak') $bg = 'danger';
+                                        ?>
+                                        <span class="badge bg-<?= $bg ?>"><?= ucfirst($row['status']); ?></span>
+                                    </td>
+                                    <td class="text-center"> 
+                                        <?php if ($role == 'guru' && $row['status'] == 'pending'): ?>
+                                            <button class="btn btn-success btn-sm" onclick="accPinjam(<?= $row['id']; ?>, '<?= htmlspecialchars($row['nama_peminjam'] ?: $row['nama_user']); ?>')">
+                                                <i class="bi bi-check-lg"></i> Setuju
+                                            </button>
+                                            <button class="btn btn-danger btn-sm" onclick="tolakPinjam(<?= $row['id']; ?>, '<?= htmlspecialchars($row['nama_peminjam'] ?: $row['nama_user']); ?>')">
+                                                <i class="bi bi-x-lg"></i> Tolak
+                                            </button>
+                                        <?php elseif (($role == 'guru' || $role == 'admin') && $row['status'] == 'disetujui'): ?>
+                                            <button class="btn btn-info btn-sm" onclick="kembaliPinjam(<?= $row['id']; ?>, '<?= htmlspecialchars($row['nama_barang']); ?>')">
+                                                <i class="bi bi-arrow-return-left"></i> Kembali
+                                            </button>
+                                        <?php else: ?>
+                                            <small class="text-muted">-</small>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endwhile; ?>
+                        </tbody>
+                    </table>
                 </div>
-                <form id="formPinjam">
-                    <div class="modal-body">
-                        <input type="hidden" name="action" value="create">
-                        
-                        <div class="mb-3">
-                            <label class="form-label">Pilih Barang <span class="text-danger">*</span></label>
-                            <select class="form-select" name="id_barang" id="selectBarang" required>
-                                <option value="">-- Pilih Barang --</option>
-                                <?php mysqli_data_seek($barang, 0); while ($b = mysqli_fetch_assoc($barang)): ?>
-                                    <option value="<?= $b['id']; ?>"><?= htmlspecialchars($b['nama_barang']); ?> (Stok: <?= $b['stok']; ?>)</option>
-                                <?php endwhile; ?>
-                            </select>
-                        </div>
-                        
-                        <div class="alert alert-info">
-                            <i class="bi bi-info-circle"></i> Setelah mengajukan, peminjaman akan menunggu persetujuan Guru.
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                            <i class="bi bi-x-circle"></i> Batal
-                        </button>
-                        <button type="submit" class="btn btn-primary" id="btnPinjam">
-                            <i class="bi bi-send"></i> Ajukan
-                        </button>
-                    </div>
-                </form>
             </div>
         </div>
     </div>
-
-    <?php include '../layout/footer.php'; ?>
 </div>
 
+<div class="modal fade" id="modalPinjam" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Ajukan Peminjaman</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formPinjam">
+                <div class="modal-body">
+                    <input type="hidden" name="action" value="create">
+                    <div class="mb-3">
+    <label class="form-label">Nama Peminjam</label>
+    <input type="text" class="form-control" name="nama_peminjam" placeholder="Nama Lengkap" required>
+</div>
+
+<input type="hidden" name="kelas" value="TKR">
+
+<div class="mb-3">
+    <label class="form-label">Pilih Barang <span class="text-danger">*</span></label>
+    <select class="form-select" name="id_barang" id="selectBarang" required onchange="updatePreview(this)">
+        </select>
+</div>
+                    <div class="mb-3">
+                        <label class="form-label">Pilih Barang <span class="text-danger">*</span></label>
+                        <select class="form-select" name="id_barang" id="selectBarang" required onchange="updatePreview(this)">
+                            <option value="">-- Pilih Barang --</option>
+                            <?php mysqli_data_seek($barang, 0); while ($b = mysqli_fetch_assoc($barang)): ?>
+                                <option value="<?= $b['id']; ?>" data-foto="<?= $b['foto']; ?>">
+                                    <?= htmlspecialchars($b['nama_barang']); ?> (Stok: <?= $b['stok']; ?>)
+                                </option>
+                            <?php endwhile; ?>
+                        </select>
+                    </div>
+                    <div class="mb-3 text-center">
+                        <img id="previewFoto" src="../assets/images/barang/default.png" 
+                             class="rounded shadow-sm" style="display:none; max-height: 150px; border: 1px solid #ddd;">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btnPinjam">Ajukan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<?php include '../layout/footer.php'; ?>
+
 <script>
-const modalPinjam = new bootstrap.Modal(document.getElementById('modalPinjam'));
+let myModal;
+document.addEventListener('DOMContentLoaded', function() {
+    myModal = new bootstrap.Modal(document.getElementById('modalPinjam'));
+});
+
+// Fungsi untuk mengganti preview foto saat pilih barang
+function updatePreview(select) {
+    const preview = document.getElementById('previewFoto');
+    const foto = select.options[select.selectedIndex].getAttribute('data-foto');
+    
+    if (foto && foto !== '') {
+        preview.src = "../assets/images/barang/" + foto;
+        preview.style.display = "inline-block";
+    } else {
+        preview.src = "../assets/images/barang/default.png";
+        preview.style.display = "none";
+    }
+}
 
 function openModalPinjam() {
     document.getElementById('formPinjam').reset();
-    modalPinjam.show();
+    document.getElementById('previewFoto').style.display = 'none'; // Sembunyikan preview saat reset
+    myModal.show();
 }
 
-// Form Submit Peminjaman
+function processAction(action, id, msg) {
+    Swal.fire({
+        title: 'Konfirmasi',
+        text: msg,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Proses!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const formData = new FormData();
+            formData.append('action', action);
+            formData.append('id', id);
+
+            fetch('/WebDesain/api/peminjaman.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(res => {
+                if (res.success) {
+                    Swal.fire('Berhasil', res.message, 'success').then(() => location.reload());
+                } else {
+                    Swal.fire('Gagal', res.message, 'error');
+                }
+            });
+        }
+    });
+}
+
+function accPinjam(id, nama) { processAction('acc', id, 'Setujui peminjaman ' + nama + '?'); }
+function tolakPinjam(id, nama) { processAction('tolak', id, 'Tolak peminjaman ' + nama + '?'); }
+function kembaliPinjam(id, barang) { processAction('kembali', id, 'Konfirmasi pengembalian ' + barang + '?'); }
+
 document.getElementById('formPinjam').addEventListener('submit', function(e) {
     e.preventDefault();
-    
-    const formData = new FormData(this);
     const btn = document.getElementById('btnPinjam');
-    const originalText = btn.innerHTML;
-    
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memproses...';
-
-    fetch('/WebDesain/api/peminjaman.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(result => {
-        btn.disabled = false;
-        btn.innerHTML = originalText;
-        
-        if (result.success) {
-            modalPinjam.hide();
-            Swal.fire({
-                icon: 'success',
-                title: 'Berhasil!',
-                text: result.message,
-                timer: 2000,
-                showConfirmButton: false
-            }).then(() => location.reload());
+    fetch('/WebDesain/api/peminjaman.php', { method: 'POST', body: new FormData(this) })
+    .then(res => res.json())
+    .then(res => {
+        if (res.success) {
+            myModal.hide();
+            Swal.fire('Berhasil', res.message, 'success').then(() => location.reload());
         } else {
-            Swal.fire('Error', result.message, 'error');
+            Swal.fire('Gagal', res.message, 'error');
+            btn.disabled = false;
         }
-    })
-    .catch(error => {
-        btn.disabled = false;
-        btn.innerHTML = originalText;
-        Swal.fire('Error', 'Terjadi kesalahan', 'error');
     });
 });
-
-// ACC Peminjaman
-function accPinjam(id, nama) {
-    Swal.fire({
-        title: 'Setujui Peminjaman?',
-        html: `Setujui peminjaman dari <strong>${nama}</strong>?`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#47c363',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: '<i class="bi bi-check-lg"></i> Ya, Setujui!',
-        cancelButtonText: 'Batal'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            processAction('acc', id, 'Peminjaman berhasil disetujui!');
-        }
-    });
-}
-
-// Tolak Peminjaman
-function tolakPinjam(id, nama) {
-    Swal.fire({
-        title: 'Tolak Peminjaman?',
-        html: `Tolak peminjaman dari <strong>${nama}</strong>?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#fc544b',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: '<i class="bi bi-x-lg"></i> Ya, Tolak!',
-        cancelButtonText: 'Batal'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            processAction('tolak', id, 'Peminjaman ditolak');
-        }
-    });
-}
-
-// Kembali
-function kembaliPinjam(id, barang) {
-    Swal.fire({
-        title: 'Konfirmasi Pengembalian',
-        html: `Barang <strong>${barang}</strong> sudah dikembalikan?`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#3abaf4',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: '<i class="bi bi-check-lg"></i> Ya, Sudah Kembali!',
-        cancelButtonText: 'Batal'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            processAction('kembali', id, 'Barang berhasil dikembalikan!');
-        }
-    });
-}
-
-function processAction(action, id, successMsg) {
-    const formData = new FormData();
-    formData.append('action', action);
-    formData.append('id', id);
-
-    Swal.fire({
-        title: 'Memproses...',
-        allowOutsideClick: false,
-        didOpen: () => Swal.showLoading()
-    });
-
-    fetch('/WebDesain/api/peminjaman.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            Swal.fire({
-                icon: 'success',
-                title: 'Berhasil!',
-                text: result.message,
-                timer: 1500,
-                showConfirmButton: false
-            }).then(() => location.reload());
-        } else {
-            Swal.fire('Error', result.message, 'error');
-        }
-    })
-    .catch(error => {
-        Swal.fire('Error', 'Terjadi kesalahan', 'error');
-    });
-}
 </script>

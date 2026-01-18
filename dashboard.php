@@ -1,4 +1,6 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 session_start();
 $active = 'dashboard';
 include 'auth/cek_login.php';
@@ -26,15 +28,29 @@ if ($role == 'guru' || $role == 'admin') {
 }
 
 // Recent activities
+// Recent activities - PERBAIKAN: Ambil p.nama_peminjam dan u.nama secara terpisah
+// Recent activities - Pastikan query ini benar dan kolomnya ada di database
+// Recent activities - Gunakan LEFT JOIN agar data tetap muncul meskipun id_user kosong
+// Recent activities - PERBAIKAN: Gunakan LEFT JOIN agar tidak blank jika data user/barang kosong
 $recent_query = "
-    SELECT p.*, b.nama_barang, u.nama as nama_peminjam
+    SELECT 
+        p.*, 
+        b.nama_barang, 
+        p.nama_peminjam as nama_manual, 
+        u.nama as nama_akun
     FROM peminjaman p
-    JOIN barang b ON p.id_barang = b.id
-    JOIN users u ON p.id_user = u.id
+    LEFT JOIN barang b ON p.id_barang = b.id
+    LEFT JOIN users u ON p.id_user = u.id
     ORDER BY p.tgl_pinjam DESC
     LIMIT 5
 ";
+
 $recent = mysqli_query($conn, $recent_query);
+
+// Jika masih putih, baris ini akan memberi tahu letak errornya
+if (!$recent) {
+    die("Kesalahan Query: " . mysqli_error($conn));
+}
 ?>
 
 <?php include 'layout/header.php'; ?>
@@ -229,15 +245,22 @@ $recent = mysqli_query($conn, $recent_query);
                                 <tbody>
                                     <?php if (mysqli_num_rows($recent) > 0): ?>
                                         <?php while ($r = mysqli_fetch_assoc($recent)): ?>
-                                        <tr>
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px; font-size: 14px;">
-                                                        <?= strtoupper(substr($r['nama_peminjam'], 0, 1)) ?>
-                                                    </div>
-                                                    <?= htmlspecialchars($r['nama_peminjam']) ?>
-                                                </div>
-                                            </td>
+        <tr>
+            <td>
+                <div class="d-flex align-items-center">
+                    <?php 
+                        // Prioritas: Nama Manual -> Nama Akun -> 'Anonim'
+                        $display_name = !empty($r['nama_manual']) ? $r['nama_manual'] : (!empty($r['nama_akun']) ? $r['nama_akun'] : 'Anonim');
+                    ?>
+                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px; font-size: 14px;">
+                        <?= strtoupper(substr($display_name, 0, 1)) ?>
+                    </div>
+                    <?= htmlspecialchars($display_name) ?>
+                </div>
+            </td>
+            <td><?= htmlspecialchars($r['nama_barang']) ?></td>
+    </div>
+</td>
                                             <td><?= htmlspecialchars($r['nama_barang']) ?></td>
                                             <td><?= date('d M Y', strtotime($r['tgl_pinjam'])) ?></td>
                                             <td>
